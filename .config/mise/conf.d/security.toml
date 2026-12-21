@@ -1,0 +1,7 @@
+[settings]
+github_attestations = true
+gpg_verify = true
+lockfile = true
+lockfile_platforms = ["linux-arm64", "linux-x64", "macos-arm64"]
+minimum_release_age = "1d"
+slsa = true

@@ -1,0 +1,35 @@
+name: hk
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+concurrency:
+  group: hk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hk:
+    name: hk
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Configure
+        uses: jdx/mise-action@v5.6.2
+        with:
+          cache_save_post: true
+      - name: Check
+        uses: ./
+        with:
+          from-ref: ${{ github.event.pull_request.base.sha }}

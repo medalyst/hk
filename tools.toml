@@ -1,0 +1,40 @@
+[tools.arbitre]
+lazy = true
+version = "3"
+
+[tools.betterleaks]
+lazy = true
+version = "2"
+
+[tools.gh-actions-lock]
+lazy = true
+version = "0.5"
+
+[tools.hk]
+postinstall = "hk install --mise"
+version = "2"
+
+[tools.pkl]
+lazy = true
+version = "latest"
+
+[tools.prettier]
+lazy = true
+version = "3"
+
+[tools.ruff]
+depends = ["python"]
+lazy = true
+version = "latest"
+
+[tools.shellcheck]
+lazy = true
+version = "0.12"
+
+[tools.shfmt]
+lazy = true
+version = "3"
+
+[tools.taplo]
+lazy = true
+version = "0.10"

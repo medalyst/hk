@@ -1,0 +1,37 @@
+name: hk check
+description: Run the hk check hook and report its findings as GitHub annotations and a job summary.
+
+inputs:
+  from-ref:
+    description: >-
+      Git ref or SHA to check the files changed since, up to `HEAD`. When empty, all files are
+      checked.
+    default: ""
+  junit-path:
+    description: Path to also write a JUnit report to. When empty, no report is written.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Check
+      shell: bash
+      env:
+        FROM_REF: ${{ inputs.from-ref }}
+        JUNIT_PATH: ${{ inputs.junit-path }}
+      run: |
+        args=(
+          --no-fail-fast
+          --no-progress
+          --github-annotations
+        )
+        if [ -n "$FROM_REF" ]; then
+          args+=(--from-ref "$FROM_REF" --to-ref HEAD)
+        else
+          args+=(--all)
+        fi
+        if [ -n "$JUNIT_PATH" ]; then
+          mkdir -p "$(dirname "$JUNIT_PATH")"
+          args+=(--junit-xml "$JUNIT_PATH")
+        fi
+        hk check "${args[@]}"

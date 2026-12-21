@@ -1,0 +1,84 @@
+amends "hk:/Config.pkl"
+
+import "hk:/Builtins.pkl"
+
+default_branch = "origin/main"
+
+exclude = List(".config/mise/locks/**/*")
+
+hooks {
+  ["commit-msg"] {
+    steps = new {
+      ["check-conventional-commit"] = Builtins.check_conventional_commit
+    }
+  }
+  ["pre-commit"] {
+    steps = new {
+      ["check-protected-branch"] = Builtins.no_commit_to_branch
+    }
+  }
+  ["pre-push"] {
+    steps = new {
+      ["check-protected-branch"] = Builtins.no_commit_to_branch
+    }
+  }
+}
+
+steps {
+  // Common
+  ["byte-order-marker"] = Builtins.byte_order_marker
+  ["check-case-conflict"] = Builtins.check_case_conflict
+  ["check-executables-have-shebangs"] = Builtins.check_executables_have_shebangs
+  ["check-merge-conflict"] = Builtins.check_merge_conflict
+  ["check-portable-filenames"] = Builtins.check_portable_filenames
+  ["check-shebang-scripts-are-executable"] = Builtins.check_shebang_scripts_are_executable
+  ["check-symlinks"] = Builtins.check_symlinks
+  ["destroyed-symlinks"] = Builtins.destroyed_symlinks
+  ["fix-smart-quotes"] = Builtins.fix_smart_quotes
+  ["mixed-line-ending"] = Builtins.mixed_line_ending
+  ["newlines"] = Builtins.newlines
+  ["trailing-whitespace"] = Builtins.trailing_whitespace
+
+  // GitHub Actions
+  ["arbitre"] = (Builtins.arbitre) {
+    depends = List("gh-actions-lock")
+  }
+  ["gh-actions-lock"] = Builtins.gh_actions_lock
+
+  // mise
+  ["mise"] = Builtins.mise
+  ["mise-lock"] = new Step {
+    glob = Builtins.mise.glob + stage
+    stage = List("mise.lock", "**/mise.lock", ".config/mise/mise.lock", ".config/mise/locks/**")
+    check = "mise lock --check"
+    fix = "mise lock --check 2>&1 || mise lock"
+  }
+
+  // Pkl and hk
+  ["hk-validate"] = (Builtins.hk_validate) {
+    depends = List("pkl-format")
+  }
+  ["pkl-format"] = Builtins.pkl_format
+
+  // Prettier: JavaScript, TypeScript, CSS, HTML, JSON, YAML, Markdown, GraphQL and more
+  ["prettier"] = Builtins.prettier
+
+  // Python
+  ["ruff-check"] = (Builtins.ruff) {
+    depends = List("ruff-format")
+  }
+  ["ruff-format"] = Builtins.ruff_format
+
+  // Secrets
+  ["betterleaks"] = Builtins.betterleaks
+  ["detect-private-key"] = Builtins.detect_private_key
+
+  // Shell
+  ["shellcheck"] = Builtins.shellcheck
+  ["shfmt"] = Builtins.shfmt
+
+  // TOML: mise's config files are left to `mise fmt`
+  ["taplo"] = (Builtins.taplo_format) {
+    exclude = Builtins.mise.glob
+  }
+}

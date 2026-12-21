@@ -1,0 +1,17 @@
+amends "../config.pkl"
+
+import "hk:/Builtins.pkl"
+
+steps {
+  ["arbitre"] {
+    glob = super.glob + List("action.yml")
+  }
+
+  ["mise"] {
+    glob = super.glob + List("tools.toml")
+  }
+
+  ["mise-lock"] {
+    glob = super.glob + List("tools.toml")
+  }
+}
